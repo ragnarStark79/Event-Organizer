@@ -2,13 +2,13 @@ import apiClient from './axios';
 
 // Authentication API service
 const authService = {
-  // Register as organizer
+  // Register as organizer — backend expects: { name, email, password, company_name }
   registerOrganizer: async (userData) => {
     const response = await apiClient.post('/auth/register-organizer', userData);
     return response.data;
   },
 
-  // Register as attendee
+  // Register as attendee — backend expects: { name, email, password }
   registerAttendee: async (userData) => {
     const response = await apiClient.post('/auth/register-attendee', userData);
     return response.data;
@@ -20,31 +20,11 @@ const authService = {
     return response.data;
   },
 
-  // Login
+  // Login — returns { access_token, user: { id, name, email, role, ... } }
+  // Token persistence is handled by AuthContext, not here.
   login: async (credentials) => {
     const response = await apiClient.post('/auth/login', credentials);
-    if (response.data.access_token) {
-      localStorage.setItem('token', response.data.access_token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-    }
     return response.data;
-  },
-
-  // Logout
-  logout: () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-  },
-
-  // Get current user from localStorage
-  getCurrentUser: () => {
-    const userStr = localStorage.getItem('user');
-    return userStr ? JSON.parse(userStr) : null;
-  },
-
-  // Check if user is authenticated
-  isAuthenticated: () => {
-    return !!localStorage.getItem('token');
   },
 };
 
